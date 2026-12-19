@@ -5,17 +5,29 @@ Instala direto pelo navegador (sem App Store nem Play Store) e usa uma **Planilh
 
 ## O que tem
 
-- **Mapa do Templo:** púlpito, corredor central, Ala Oeste e Ala Leste, F1 a F14 com 11 lugares por ala (308 no total)
-- **Toque na cadeira:** alterna entre livre (verde) e ocupado (vermelho)
-- **Toque no "F" da fileira:** abre a fileira ampliada, com lugares numerados e botões para ocupar ou liberar a fileira inteira
-- **Aviso de lotação:** mostra a % e para qual ala e fileiras direcionar as pessoas
-- **Contadores:** Livres, Ocupados, Total e % de Lotação
-- **Tempo real:** todos os obreiros veem as mesmas marcações (atualiza a cada 3 segundos)
-- **Sem sinal no templo?** As marcações ficam na fila do celular e sobem sozinhas quando a internet voltar
-- **Modo Edição (só líder):** adicionar fileira ao fundo (F15, F16…), remover a última, mudar lugares por ala e salvar para todos
-- **Relatório:** presentes, livres, lotação por ala e por fileiras, mapa de ocupação, **Exportar PDF** e **Enviar no WhatsApp**
-- **Encerrar culto (só líder):** trava o mapa e guarda os números na planilha
+- **Mapa do Templo:** púlpito, corredor central, **Lado A** e **Lado B**, F1 a F14 com 11 lugares por lado (308 no total)
+- **Dois perfis:**
+  - **Líder:** abre o culto, marca os lugares (livre/ocupado), edita o layout e encerra o culto
+  - **Obreiro:** só visualiza o mapa, os contadores e o relatório, em tempo real. Não consegue alterar nada
+- **Toque no "F" da fileira:** abre a fileira ampliada, com lugares numerados (o líder também ocupa/libera a fileira inteira)
+- **Aviso de lotação:** mostra a % e para qual lado e fileiras direcionar as pessoas
+- **Contadores:** Livres, Ocupados, Total, % de Lotação e um resumo separado de cada lado
+- **Tempo real:** todos veem as mesmas marcações (atualiza a cada 3 segundos)
+- **Sem sinal no templo?** As marcações do líder ficam na fila do celular e sobem sozinhas quando a internet volta
+- **Modo Edição (só líder), cada lado independente:**
+  - Escolha **Lado A** ou **Lado B** e adicione/remova fileiras no fundo daquele lado
+  - Mude quantos lugares tem cada fileira daquele lado
+  - Toque no **F** de qualquer fileira para **tirar só aquela fileira de um lado** (ex.: tirar a F5 do Lado A e manter a F5 do Lado B) ou mudar só os lugares dela
+  - **Salvar layout** envia para todos
+- **Relatório:** presentes, livres, lotação por lado e por fileiras, mapa de ocupação, **Exportar PDF** e **Enviar no WhatsApp**
 - **Histórico:** cada toque fica registrado na aba Log (quem, onde e quando)
+
+## Atualizando de uma versão anterior
+
+1. Cole o novo `apps-script/Codigo.gs` no Apps Script e salve
+2. **Implantar → Gerenciar implantações → lápis → Versão: Nova versão → Implantar** (a URL continua a mesma)
+3. Suba o novo `index.html` e o `sw.js` no GitHub
+4. Marcações antigas de "Ala Oeste/Leste" viram "Lado A/B" automaticamente
 
 ---
 
@@ -76,10 +88,10 @@ Pronto: ícone da Casa Church na tela, abre em tela cheia, igual app de loja.
 ## Teste de 5 minutos com a equipe
 
 1. Líder e dois obreiros instalam e entram com o PIN
-2. Um obreiro toca em **Começar culto** com a data e hora de hoje. Os outros escolhem a mesma data e hora (ou tocam no culto em *Cultos recentes*) e caem no mesmo mapa
-3. Cada um marca lugares e confere se aparecem no celular do outro em até 3 segundos
-4. Um obreiro liga o modo avião, marca 3 lugares (aparecem com contorno tracejado), desliga o modo avião e vê tudo sincronizar
-5. Líder entra em **Modo Edição**, adiciona uma fileira, salva e confere a F15 nos outros celulares
+2. O líder toca em **Começar culto** com a data e hora de hoje. Os obreiros tocam no culto em *Cultos* (a lista atualiza sozinha)
+3. O líder marca lugares e os obreiros conferem se aparecem em até 3 segundos. Um obreiro tenta tocar numa cadeira e recebe o aviso de "só visualização"
+4. O líder liga o modo avião, marca 3 lugares (aparecem com contorno tracejado), desliga o modo avião e vê tudo sincronizar
+5. Líder entra em **Modo Edição**, toca na F5 e tira ela só do Lado A, adiciona uma fileira no fundo do Lado B, salva e confere nos celulares dos obreiros
 6. Líder abre **Relatório**, envia no WhatsApp e encerra o culto
 7. Confira a aba **Cultos** e a aba **Log** na planilha
 

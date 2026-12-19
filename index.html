@@ -16,7 +16,7 @@
 :root{
   --bg:#000;--s1:#0d0d0d;--s2:#161616;--s3:#222;--line:#2b2b2b;
   --txt:#fff;--mut:#9c9c9c;
-  --free:#2fbf71;--occ:#e5484d;--warn:#f5c518;--warn-ink:#141414;--ok:#1f3d2b;
+  --free:#2fbf71;--occ:#e5484d;--warn:#f5c518;--warn-ink:#141414;--ok:#1f3d2b;--chg:#3b82f6;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:dark;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -41,7 +41,6 @@ button{cursor:pointer}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
 .pill.live i{background:var(--free);box-shadow:0 0 0 3px rgba(47,191,113,.25)}
 .pill.off i{background:var(--warn)}
-.pill.err i{background:var(--occ)}
 .me{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--s2);font-weight:700;font-size:.85rem}
 
 main{max-width:720px;margin:0 auto;padding:16px 14px 28px}
@@ -83,34 +82,46 @@ h1,h2,h3{margin:0;line-height:1.15}
 .list .t span{font-size:.85rem;color:var(--mut)}
 .badge{font-size:.75rem;font-weight:700;border-radius:99px;padding:4px 9px;background:var(--s3);color:var(--mut);white-space:nowrap}
 .badge.live{background:rgba(47,191,113,.15);color:var(--free)}
+.empty-box{text-align:center;padding:24px 16px}
+.empty-box b{display:block;font-size:1.05rem;margin-bottom:4px}
 
 /* Mapa */
 .titlebar{display:flex;align-items:center;gap:10px}
 .back{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:1.4rem;line-height:1;flex:none}
-.titlebar div{min-width:0}
+.titlebar>div{min-width:0;flex:1}
 .titlebar h2{font-size:1.2rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewtag{font-size:.72rem;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:4px 9px;white-space:nowrap;color:var(--mut);display:inline-flex;align-items:center;gap:5px}
+.viewtag svg{width:14px;height:14px}
 .banner{display:flex;gap:10px;align-items:center;border-radius:14px;padding:11px 14px;font-size:.92rem;background:var(--ok);color:#d8f5e4}
 .banner b{font-weight:800}
 .banner.warn{background:var(--warn);color:var(--warn-ink)}
 .banner.danger{background:#7f1d1d;color:#fff}
 .banner.info{background:var(--s3);color:var(--txt)}
+.banner.edit{background:#0f2647;color:#dbe8ff}
 .banner svg{width:22px;height:22px;flex:none}
 
 .mapcard{padding:14px 10px}
 .mapwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .map{--seat:14px;--gap:2px;display:grid;grid-template-columns:auto auto auto auto auto;column-gap:4px;row-gap:5px;width:max-content;margin:0 auto;align-items:center}
-.pulpito{grid-column:1/-1;justify-self:center;border:2px solid #fff;border-radius:6px;padding:8px 26px;font-weight:800;font-size:.9rem;letter-spacing:.04em;margin-bottom:6px;position:relative}
-.ala-name{text-align:center;font-weight:800;font-size:.8rem;letter-spacing:.04em;padding-bottom:2px}
-.flab{border:0;background:none;padding:0;width:28px;height:calc(var(--seat) + 4px);font-weight:800;font-size:.78rem;color:#fff;border-radius:6px}
+.pulpito{grid-column:1/-1;justify-self:center;border:2px solid #fff;border-radius:6px;padding:8px 26px;font-weight:800;font-size:.9rem;letter-spacing:.04em;margin-bottom:6px}
+.ala-name{text-align:center;font-weight:800;font-size:.8rem;letter-spacing:.06em;padding-bottom:2px}
+.flab{border:0;background:none;padding:0;width:28px;height:calc(var(--seat) * 1.08 + 4px);font-weight:800;font-size:.78rem;color:#fff;border-radius:6px}
 .flab:hover{background:var(--s3)}
-.ala{display:flex;gap:var(--gap)}
+.flab.off{color:#555}
+.ala{display:flex;gap:var(--gap);min-height:calc(var(--seat) * 1.08)}
+.ala.a{justify-self:end}
+.ala.b{justify-self:start}
 .corr{grid-column:3;width:24px;align-self:stretch;border-left:2px solid #fff;border-right:2px solid #fff;display:flex;align-items:center;justify-content:center}
 .corr span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.62rem;font-weight:800;letter-spacing:.12em;white-space:nowrap}
 .seat{width:var(--seat);height:calc(var(--seat) * 1.08);border:0;padding:0;border-radius:3px 3px 2px 2px;background:var(--free);transition:background .12s,transform .08s}
 .seat:active{transform:scale(.85)}
 .seat.o{background:var(--occ)}
 .seat.p{outline:1.5px dashed #fff;outline-offset:1px}
-.ala.new .seat{background:#2b6cb0}
+.viewer .seat:active{transform:none}
+.editing .seat{background:#3a3a3a}
+.editing .ala.chg .seat{background:var(--chg)}
+.editing .ala.gone{border:1.5px dashed #555;border-radius:4px;min-width:calc(var(--seat) * 4);align-items:center;justify-content:center;font-size:.6rem;color:#777;font-weight:700;letter-spacing:.04em}
+.editing .ala.gone.chg{border-color:var(--chg);color:var(--chg)}
 .map.mini{--seat:8px;--gap:1.5px;row-gap:3px}
 .map.mini .flab{font-size:.6rem;width:22px;height:auto;pointer-events:none}
 .map.mini .seat{background:#3a3a3a}
@@ -121,7 +132,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .map.mini .ala-name{font-size:.62rem}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;margin-top:12px;font-size:.85rem}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.sw.f{background:var(--free)}.sw.o{background:var(--occ)}
+.sw.f{background:var(--free)}.sw.o{background:var(--occ)}.sw.c{background:var(--chg)}.sw.g{border:1.5px dashed #777}
 .mapfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .zoom{display:inline-flex;gap:6px}
 .zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-weight:800}
@@ -131,29 +142,45 @@ h1,h2,h3{margin:0;line-height:1.15}
 .ct b{display:block;font-size:1.55rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
 .ct span{font-size:.78rem;color:var(--mut)}
 .ct.o b{color:var(--occ)}.ct.f b{color:var(--free)}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side-ct{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.side-ct .lt{display:flex;justify-content:space-between;font-weight:800;font-size:.9rem;margin-bottom:6px}
+.side-ct .lt span:last-child{color:var(--free)}
+.side-ct small{display:block;color:var(--mut);margin-top:6px;font-size:.78rem}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions.solo{grid-template-columns:1fr}
 
 /* Edição */
-.editp{display:grid;gap:10px;border-color:#2b6cb0}
+.editp{display:grid;gap:12px;border-color:var(--chg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--s2)}
+.seg button{border:0;background:none;padding:11px;font-weight:800}
+.seg button[aria-pressed="true"]{background:#fff;color:#000}
 .steprow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.92rem}
-.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.steprow>span{min-width:0}
+.steprow small{display:block;color:var(--mut);font-size:.8rem}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
 .stepper button{width:42px;height:42px;border:0;background:var(--s2);font-size:1.2rem}
 .stepper output{min-width:42px;text-align:center;font-weight:800}
-.edit-sum{margin:0;font-weight:700}
+.edit-sum{display:grid;gap:4px;font-size:.9rem;background:var(--s2);border-radius:12px;padding:10px 12px}
+.edit-sum b{font-weight:800}
+.hr{border:0;border-top:1px solid var(--line);margin:2px 0}
 
-/* Fileira ampliada */
+/* Folhas (fileira) */
 dialog{border:1px solid var(--line);background:var(--s1);color:var(--txt);padding:0}
 dialog::backdrop{background:rgba(0,0,0,.7)}
-.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20px 0 0;border-bottom:0}
+.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:20px 20px 0 0;border-bottom:0;max-height:92vh}
 .sheet-in{padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
 .sheet-head{display:flex;align-items:center;gap:10px}
 .sheet-head h3{flex:1;font-size:1.3rem;font-weight:800}
 .x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--s2)}
 .rd-lab{font-size:.8rem;font-weight:800;letter-spacing:.04em;margin-bottom:6px;display:flex;justify-content:space-between;color:var(--mut)}
 .rd-seats{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px}
-.rd-seats .seat{width:100%;height:auto;aspect-ratio:1/1.08;border-radius:7px 7px 4px 4px;font-size:.8rem;font-weight:800;color:#fff;min-height:30px}
+.rd-seats .seat{width:100%;height:auto;aspect-ratio:1/1.08;border-radius:7px 7px 4px 4px;font-size:.8rem;font-weight:800;color:#fff;min-height:28px}
+.rd-none{border:1.5px dashed #444;border-radius:10px;padding:10px;text-align:center;color:var(--mut);font-size:.85rem}
+.viewer .rd-seats .seat{pointer-events:none}
 .rd-nav{display:flex;justify-content:space-between;gap:10px}
+.re-side{display:grid;gap:8px;background:var(--s2);border-radius:14px;padding:12px}
+.re-side .btn{padding:10px 14px;font-size:.9rem}
 
 /* Relatório */
 .rep-head{display:flex;justify-content:center;padding:6px 0}
@@ -164,6 +191,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .stats4 span{color:var(--mut)}
 .pbar{height:10px;border-radius:99px;background:var(--s3);overflow:hidden;grid-column:1/-1}
 .pbar i{display:block;height:100%;background:#fff;border-radius:99px}
+.side-ct .pbar{height:6px}
+.side-ct .pbar i{background:var(--occ)}
 .lines{display:grid;gap:10px;margin-top:10px}
 .line .lt{display:flex;justify-content:space-between;font-weight:700;margin-bottom:5px}
 .bands{display:grid;margin-top:6px}
@@ -171,9 +200,10 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .band:last-child{border-bottom:0}
 .band em{font-style:normal;background:var(--s3);border-radius:8px;padding:3px 8px;font-size:.9rem}
 details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.9rem}
-.rowstat{display:grid;grid-template-columns:42px 1fr 70px;align-items:center;gap:10px;font-size:.88rem;padding:4px 0}
+.rowstat{display:grid;grid-template-columns:42px 1fr 1fr 64px;align-items:center;gap:10px;font-size:.85rem;padding:4px 0}
 .rowstat .pbar{grid-column:auto;height:7px}
 .rowstat span:last-child{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.rowstat.head{color:var(--mut);font-size:.75rem;font-weight:700}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:#fff;color:#000;font-weight:600;padding:11px 16px;border-radius:14px;font-size:.92rem;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -232,7 +262,7 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
 
 <!-- CULTOS -->
 <section class="scr" id="sCultos" hidden>
-  <h2 class="h2">Qual culto vamos servir hoje?</h2>
+  <h2 class="h2" id="cHead">Qual culto vamos servir hoje?</h2>
   <form id="fCulto" class="card form">
     <div class="two">
       <label>Data<input type="date" id="cData" required></label>
@@ -240,9 +270,9 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
     </div>
     <label>Nome do culto<input id="cTitulo" maxlength="60" required></label>
     <button class="btn primary" type="submit" id="cBtn">Começar culto</button>
-    <p class="mut small" style="margin:0">Se outro obreiro já começou este culto, você entra no mesmo mapa.</p>
+    <p class="mut small" style="margin:0">Se o culto desta data e hora já existir, você entra nele.</p>
   </form>
-  <h3 class="h3">Cultos recentes</h3>
+  <h3 class="h3" id="cListHead">Cultos recentes</h3>
   <ul class="list" id="cList"></ul>
 </section>
 
@@ -251,34 +281,42 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
   <div class="titlebar">
     <button class="back" data-go="cultos" aria-label="Voltar para cultos">‹</button>
     <div><h2 id="mTitulo"></h2><p class="mut small" style="margin:0" id="mSub"></p></div>
+    <span class="viewtag" id="viewTag" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Só visualização</span>
   </div>
   <div class="banner" id="banner" role="status"></div>
 
   <div class="card mapcard">
     <div class="mapwrap" id="mapWrap"><div class="map" id="map"></div></div>
-    <div class="legend"><span><i class="sw f"></i>Livre</span><span><i class="sw o"></i>Ocupado</span></div>
+    <div class="legend" id="legend"></div>
     <div class="mapfoot">
-      <span class="mut small">Toque no F da fileira para ampliar</span>
+      <span class="mut small" id="mapHint">Toque no F da fileira para ampliar</span>
       <div class="zoom"><button id="zOut" aria-label="Diminuir mapa">−</button><button id="zIn" aria-label="Aumentar mapa">+</button></div>
     </div>
   </div>
 
-  <div class="counters">
+  <div class="counters" id="counters">
     <div class="ct f"><b id="nFree">0</b><span>Livres</span></div>
     <div class="ct o"><b id="nOcc">0</b><span>Ocupados</span></div>
     <div class="ct"><b id="nTot">0</b><span>Total</span></div>
     <div class="ct"><b id="nPct">0%</b><span>Lotação</span></div>
   </div>
+  <div class="sides" id="sidesBox"></div>
 
   <div class="card editp" id="editPanel" hidden>
     <h3 class="h3">Modo Edição</h3>
-    <p class="mut small" style="margin:0">Fileiras novas aparecem em azul. Nada muda para os obreiros até você salvar.</p>
-    <button class="btn wide" id="eAdd">+ Adicionar fileira ao fundo</button>
-    <button class="btn wide outline-danger" id="eRem">Remover última fileira</button>
-    <div class="steprow"><span>Lugares por fileira em cada ala</span>
-      <div class="stepper"><button id="eLm" aria-label="Menos um lugar">−</button><output id="eL"></output><button id="eLp" aria-label="Mais um lugar">+</button></div>
+    <div class="seg" role="group" aria-label="Lado que você está editando">
+      <button data-side="A" aria-pressed="true">Lado A</button>
+      <button data-side="B" aria-pressed="false">Lado B</button>
     </div>
-    <p class="edit-sum" id="eSum"></p>
+    <button class="btn wide" id="eAdd">+ Adicionar fileira ao fundo do Lado A</button>
+    <button class="btn wide outline-danger" id="eRem">Remover última fileira do Lado A</button>
+    <div class="steprow"><span>Lugares em todas as fileiras<small id="eBulkHint">do Lado A</small></span>
+      <div class="stepper"><button id="eLm" aria-label="Menos um lugar">−</button><output id="eL">11</output><button id="eLp" aria-label="Mais um lugar">+</button></div>
+    </div>
+    <button class="btn wide" id="eApply">Aplicar em todas as fileiras do Lado A</button>
+    <hr class="hr">
+    <p class="mut small" style="margin:0">Pra tirar ou mudar <b style="color:#fff">só uma fileira</b> de um lado, toque no F dela no mapa.</p>
+    <div class="edit-sum" id="eSum"></div>
     <div class="two-btn"><button class="btn" id="eCancel">Cancelar</button><button class="btn primary" id="eSave">Salvar layout</button></div>
   </div>
 
@@ -305,7 +343,7 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
     <div><b id="rPct">0%</b><span>Lotação</span></div>
     <div class="pbar"><i id="rBar"></i></div>
   </div>
-  <div class="card"><h3 class="h3">Lotação por Ala</h3><div class="lines" id="rAlas"></div></div>
+  <div class="card"><h3 class="h3">Lotação por Lado</h3><div class="lines" id="rAlas"></div></div>
   <div class="card">
     <h3 class="h3">Lotação por Fileiras</h3>
     <div class="bands" id="rBands"></div>
@@ -321,15 +359,37 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
 
 </main>
 
+<!-- Fileira ampliada (ver / marcar) -->
 <dialog class="sheet" id="rowDlg" aria-labelledby="rdT">
   <div class="sheet-in">
     <div class="sheet-head"><h3 id="rdT"></h3><button class="x" id="rdClose" aria-label="Fechar">✕</button></div>
     <p class="mut small" style="margin:-6px 0 0" id="rdSub"></p>
-    <div><div class="rd-lab"><span>ALA OESTE</span><span>corredor ›</span></div><div class="rd-seats" id="rdO"></div></div>
-    <div><div class="rd-lab"><span>‹ corredor</span><span>ALA LESTE</span></div><div class="rd-seats" id="rdL"></div></div>
+    <div><div class="rd-lab"><span>LADO A</span><span>corredor ›</span></div><div class="rd-seats" id="rdA"></div></div>
+    <div><div class="rd-lab"><span>‹ corredor</span><span>LADO B</span></div><div class="rd-seats" id="rdB"></div></div>
     <p class="mut small" style="margin:0">O lugar 1 é sempre o que fica junto ao corredor.</p>
-    <div class="two-btn"><button class="btn" id="rdFree">Liberar fileira</button><button class="btn primary" id="rdFill">Ocupar fileira</button></div>
+    <div class="two-btn" id="rdBtns"><button class="btn" id="rdFree">Liberar fileira</button><button class="btn primary" id="rdFill">Ocupar fileira</button></div>
     <div class="rd-nav"><button class="btn" id="rdPrev">‹ Anterior</button><button class="btn" id="rdNext">Próxima ›</button></div>
+  </div>
+</dialog>
+
+<!-- Fileira no Modo Edição -->
+<dialog class="sheet" id="reDlg" aria-labelledby="reT">
+  <div class="sheet-in">
+    <div class="sheet-head"><h3 id="reT"></h3><button class="x" id="reClose" aria-label="Fechar">✕</button></div>
+    <div class="re-side" data-side="A">
+      <div class="steprow"><span><b>Lado A</b><small data-info></small></span>
+        <div class="stepper"><button data-d="-1" aria-label="Menos um lugar no Lado A">−</button><output data-v></output><button data-d="1" aria-label="Mais um lugar no Lado A">+</button></div>
+      </div>
+      <button class="btn" data-toggle></button>
+    </div>
+    <div class="re-side" data-side="B">
+      <div class="steprow"><span><b>Lado B</b><small data-info></small></span>
+        <div class="stepper"><button data-d="-1" aria-label="Menos um lugar no Lado B">−</button><output data-v></output><button data-d="1" aria-label="Mais um lugar no Lado B">+</button></div>
+      </div>
+      <button class="btn" data-toggle></button>
+    </div>
+    <p class="mut small" style="margin:0">Tirar uma fileira de um lado não muda a numeração das outras. A mudança só vale para todos depois de <b style="color:#fff">Salvar layout</b>.</p>
+    <div class="rd-nav"><button class="btn" id="rePrev">‹ Anterior</button><button class="btn" id="reNext">Próxima ›</button></div>
   </div>
 </dialog>
 
@@ -338,8 +398,7 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
 <script>
 /* =========================================================
    CONFIGURAÇÃO
-   Cole aqui a URL do Apps Script para todos os obreiros já
-   entrarem conectados (sem precisar colar no celular de cada um).
+   URL do Apps Script (Implantar > App da Web).
    ========================================================= */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbysyg_3ALtygVsxbHqfqudNhFRMEvAHMh-O89mw2kmwJQ5lzdZSEMur1rGViTkLqR6j/exec',
@@ -361,6 +420,13 @@ const LS = {
   del(k){ try{ localStorage.removeItem('cc_'+k); }catch(e){} }
 };
 const apiUrl = () => (LS.get('apiAuto','') || CONFIG.API_URL || LS.get('apiUrl','')).trim();
+class ApiError extends Error {}
+
+async function fetchT(url, opts, ms){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), ms);
+  try{ return await fetch(url, Object.assign({}, opts, { signal: ctl.signal, redirect:'follow' })); }
+  finally{ clearTimeout(t); }
+}
 
 /* Descobre qual das URLs configuradas responde (só roda uma vez por aparelho) */
 async function autoDetect(){
@@ -374,14 +440,35 @@ async function autoDetect(){
   }
 }
 
-class ApiError extends Error {}
+/* ---------- Layout: Lado A e Lado B independentes ----------
+   L.A = [11, 11, 0, 11, ...]  -> quantidade de lugares de cada fileira (0 = fileira não existe naquele lado)
+*/
+const SIDES = ['A','B'];
+function trimSide(a){ a=(Array.isArray(a)?a:[]).map(v=>Math.max(0,Math.min(30,parseInt(v,10)||0))).slice(0,60); while(a.length && !a[a.length-1]) a.pop(); return a; }
+function normLayout(L){
+  L = Object.assign({ igreja:'Casa Church', versao:0, intervalo:3 }, L||{});
+  if(!Array.isArray(L.A) || !Array.isArray(L.B)){
+    const f = +L.fileiras || 14, n = L.lugares==null ? 11 : +L.lugares;
+    L.A = Array(f).fill(n); L.B = Array(f).fill(n);
+  }
+  L.A = trimSide(L.A); L.B = trimSide(L.B);
+  delete L.fileiras; delete L.lugares;
+  return L;
+}
+const nRows = L => Math.max(L.A.length, L.B.length);
+const seatsOf = (L,side,r) => L[side][r-1] || 0;
+const sumSide = (L,side) => L[side].reduce((a,b)=>a+b,0);
+const totalOf = L => sumSide(L,'A') + sumSide(L,'B');
+const rowsOf = (L,side) => L[side].filter(v=>v>0).length;
+function commonSeats(L,side){
+  const c={}; L[side].forEach(v=>{ if(v) c[v]=(c[v]||0)+1; });
+  const best = Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  return best ? +best[0] : 11;
+}
+const normId = id => String(id).replace(/^O-/,'A-').replace(/^L-/,'B-');
+function inside(id,L){ const p=id.split('-'); const arr=L[p[0]]; return !!arr && +p[1]<=arr.length && +p[2]<=arr[+p[1]-1]; }
 
 /* ---------- Backend: Planilha Google ---------- */
-async function fetchT(url, opts, ms){
-  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), ms);
-  try{ return await fetch(url, Object.assign({}, opts, { signal: ctl.signal, redirect:'follow' })); }
-  finally{ clearTimeout(t); }
-}
 const Remote = {
   async get(params){
     const u = new URL(apiUrl());
@@ -404,48 +491,55 @@ const Remote = {
   state(id){ return this.get({action:'state', culto:id}); },
   criarCulto(c){ return this.post(Object.assign({action:'criarCulto'}, cred(), c)); },
   mark(id,ops){ return this.post(Object.assign({action:'mark', culto:id, ops}, cred())); },
-  saveLayout(l){ return this.post(Object.assign({action:'saveLayout'}, cred(), l)); },
+  saveLayout(l){ return this.post(Object.assign({action:'saveLayout'}, cred(), { A:l.A, B:l.B })); },
   encerrar(id,reabrir){ return this.post(Object.assign({action:'encerrar', culto:id, reabrir:!!reabrir}, cred())); }
 };
 function cred(){ return { nome: S.user ? S.user.nome : '', pin: S.user ? S.user.pin : '' }; }
 
 /* ---------- Backend: modo local (sem internet, só este aparelho) ---------- */
 const Local = {
-  db(){ return LS.get('localdb', { config:{ igreja:'Casa Church', fileiras:14, lugares:11, pinObreiro:'1234', pinLider:'4321', layoutVersao:1 }, cultos:{} }); },
+  db(){
+    const d = LS.get('localdb', null) || { config:{ igreja:'Casa Church', pinObreiro:'1234', pinLider:'4321', layoutVersao:1 }, cultos:{} };
+    const L = normLayout(d.config); d.config.A=L.A; d.config.B=L.B; delete d.config.fileiras; delete d.config.lugares;
+    return d;
+  },
   put(d){ LS.set('localdb', d); },
-  lay(c){ return { igreja:c.igreja, fileiras:+c.fileiras, lugares:+c.lugares, versao:+c.layoutVersao, intervalo:3 }; },
+  lay(c){ return normLayout({ igreja:c.igreja, A:c.A, B:c.B, versao:+c.layoutVersao, intervalo:3 }); },
   out(d,id){
     const c = d.cultos[id]; if(!c) throw new ApiError('Culto não encontrado.');
-    return { ok:true, culto:{ id:c.id, data:c.data, hora:c.hora, titulo:c.titulo, status:c.status }, occ:c.occ.slice(), versao:c.versao, layout:this.lay(d.config) };
+    return { ok:true, culto:{ id:c.id, data:c.data, hora:c.hora, titulo:c.titulo, status:c.status }, occ:c.occ.map(normId), versao:c.versao, layout:this.lay(d.config) };
   },
   role(pin){ const c=this.db().config; return pin===c.pinLider?'lider':pin===c.pinObreiro?'obreiro':null; },
+  needLider(){ if(this.role(S.user && S.user.pin)!=='lider') throw new ApiError('Só o líder pode fazer isso.'); },
   async ping(){ return { ok:true }; },
   async login(nome,pin){ const r=this.role(pin); if(!r) throw new ApiError('PIN incorreto.'); return { ok:true, role:r, layout:this.lay(this.db().config) }; },
   async cultos(){
-    const d=this.db(), L=this.lay(d.config), tot=2*L.fileiras*L.lugares;
+    const d=this.db(), L=this.lay(d.config), tot=totalOf(L);
     const list = Object.values(d.cultos).sort((a,b)=>a.id<b.id?1:-1).slice(0,20)
-      .map(c=>({ id:c.id, data:c.data, hora:c.hora, titulo:c.titulo, status:c.status, presentes:c.occ.filter(s=>inside(s,L)).length, total:tot }));
+      .map(c=>({ id:c.id, data:c.data, hora:c.hora, titulo:c.titulo, status:c.status, presentes:c.occ.map(normId).filter(s=>inside(s,L)).length, total:tot }));
     return { ok:true, cultos:list };
   },
   async state(id){ return this.out(this.db(), id); },
   async criarCulto(p){
+    this.needLider();
     const d=this.db(), id=p.data+'_'+p.hora.replace(':','');
     if(!d.cultos[id]){ d.cultos[id]={ id, data:p.data, hora:p.hora, titulo:p.titulo, status:'Ao vivo', occ:[], versao:1 }; this.put(d); }
     return this.out(d,id);
   },
   async mark(id,ops){
+    this.needLider();
     const d=this.db(), c=d.cultos[id]; if(!c) throw new ApiError('Culto não encontrado.');
     if(c.status==='Encerrado') throw new ApiError('Este culto já foi encerrado.');
-    const set=new Set(c.occ); ops.forEach(o=>o.v?set.add(o.s):set.delete(o.s));
+    const set=new Set(c.occ.map(normId)); ops.forEach(o=>o.v?set.add(o.s):set.delete(o.s));
     c.occ=[...set]; c.versao++; this.put(d); return this.out(d,id);
   },
   async saveLayout(l){
-    if(this.role(S.user.pin)!=='lider') throw new ApiError('Só o líder pode fazer isso.');
-    const d=this.db(); d.config.fileiras=l.fileiras; d.config.lugares=l.lugares; d.config.layoutVersao++; this.put(d);
+    this.needLider();
+    const d=this.db(); d.config.A=trimSide(l.A); d.config.B=trimSide(l.B); d.config.layoutVersao=(+d.config.layoutVersao||0)+1; this.put(d);
     return { ok:true, layout:this.lay(d.config) };
   },
   async encerrar(id,reabrir){
-    if(this.role(S.user.pin)!=='lider') throw new ApiError('Só o líder pode fazer isso.');
+    this.needLider();
     const d=this.db(), c=d.cultos[id]; c.status=reabrir?'Ao vivo':'Encerrado'; c.versao++; this.put(d); return this.out(d,id);
   }
 };
@@ -455,7 +549,7 @@ const isLocal = () => !apiUrl();
 /* ---------- Estado do app ---------- */
 const S = {
   user: LS.get('user', null),
-  layout: LS.get('layout', { igreja:'Casa Church', fileiras:14, lugares:11, versao:0, intervalo:3 }),
+  layout: normLayout(LS.get('layout', null)),
   culto: null,
   occ: new Set(),
   versao: 0,
@@ -464,18 +558,20 @@ const S = {
   flushing: false,
   editing: false,
   draft: null,
+  editSide: 'A',
+  bulk: 11,
   zoom: LS.get('zoom', 1),
   rowOpen: 0,
+  reRow: 0,
   screen: ''
 };
 let seatEls = new Map();
+const isLeader = () => !!S.user && S.user.role==='lider';
 
 /* ---------- Utilidades ---------- */
 const sid = (a,r,s) => a+'-'+r+'-'+s;
-function inside(id,L){ const p=id.split('-'); return +p[1]<=L.fileiras && +p[2]<=L.lugares; }
 function isOcc(id){ return S.pending.has(id) ? S.pending.get(id) : S.occ.has(id); }
 const fmtPct = x => (x*100).toLocaleString('pt-BR',{ maximumFractionDigits:1 })+'%';
-const ALA = { O:'Oeste', L:'Leste' };
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtData(d,h){
   const dt = new Date(d+'T'+(h||'12:00'));
@@ -503,7 +599,6 @@ $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{
   show(g);
 }));
 
-/* Tela sempre acesa durante o culto */
 let wakeLock=null;
 async function keepAwake(on){
   try{
@@ -530,7 +625,6 @@ function setOnline(v){ if(S.online!==v){ S.online=v; if(v) toast('Conexão de vo
 function connLabel(){ $('#connState').textContent = apiUrl() ? 'Planilha conectada' : 'Modo local'; }
 if(CONFIG.API_URL) $('#connBox').hidden = true;
 $('#cUrl').value = LS.get('apiUrl','');
-connLabel();
 
 $('#cTest').addEventListener('click', async ()=>{
   const url=$('#cUrl').value.trim();
@@ -552,26 +646,39 @@ $('#fLogin').addEventListener('submit', async e=>{
     LS.set('user', S.user); LS.set('lastName', nome);
     setLayout(r.layout);
     $('#lPin').value='';
-    toast(r.role==='lider' ? `Bem-vindo, líder ${nome}! O salão está em suas mãos.` : `Bora servir, ${nome}!`);
+    toast(r.role==='lider' ? `Bem-vindo, líder ${nome}! O salão está em suas mãos.` : `Olá, ${nome}! Você entrou no modo visualização.`);
     afterLogin();
   }catch(err){
     toast(err instanceof ApiError ? err.message : 'Sem conexão com a planilha. Tente de novo ou use o modo local.');
   }finally{ b.disabled=false; b.textContent='Entrar'; }
 });
 
-function afterLogin(){
+function applyRoleUI(){
+  const lider = isLeader();
+  document.body.classList.toggle('viewer', !lider);
   $('#meBtn').textContent = S.user.nome.split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
-  $('#bEdit').hidden = S.user.role!=='lider';
-  $('#mActions').classList.toggle('solo', S.user.role!=='lider');
+  $('#bEdit').hidden = !lider;
+  $('#mActions').classList.toggle('solo', !lider);
+  $('#viewTag').hidden = lider;
+  $('#fCulto').hidden = !lider;
+  $('#cHead').textContent = lider ? 'Qual culto vamos servir hoje?' : 'Qual culto você quer acompanhar?';
+  $('#cListHead').textContent = lider ? 'Cultos recentes' : 'Cultos';
+  $('#rdBtns').hidden = !lider;
+  $('#mapHint').textContent = lider ? 'Toque no F da fileira para ampliar' : 'Toque no F da fileira para ver de perto';
+}
+
+function afterLogin(){
+  applyRoleUI();
   setSync();
   const last = LS.get('cultoId', null);
   if(last) openCulto(last); else show('cultos');
 }
 
 $('#meBtn').addEventListener('click', ()=>{
-  const papel = S.user.role==='lider'?'líder':'obreiro';
-  if(!confirm(`${S.user.nome} (${papel})\n\nSair da conta neste aparelho?`)) return;
+  const papel = isLeader() ? 'líder' : 'obreiro (só visualização)';
+  if(!confirm(`${S.user.nome} · ${papel}\n\nSair da conta neste aparelho?`)) return;
   if(S.pending.size && !confirm('Ainda tem marcações esperando internet. Se sair agora, elas se perdem. Sair mesmo assim?')) return;
+  if(S.editing) cancelEdit();
   S.user=null; S.culto=null; S.pending.clear(); LS.del('user'); LS.del('cultoId');
   show('login');
 });
@@ -600,6 +707,7 @@ $('#cTitulo').addEventListener('input', ()=>titleTouched=true);
 
 $('#fCulto').addEventListener('submit', async e=>{
   e.preventDefault();
+  if(!isLeader()) return;
   const b=$('#cBtn'); b.disabled=true; b.textContent='Abrindo…';
   try{
     const r = await api().criarCulto({ data:$('#cData').value, hora:$('#cHora').value, titulo:$('#cTitulo').value.trim() });
@@ -611,7 +719,7 @@ $('#fCulto').addEventListener('submit', async e=>{
 });
 
 async function loadCultos(){
-  initCultoForm();
+  if(isLeader() && !$('#cData').value) initCultoForm();
   const ul=$('#cList');
   const render = list => {
     ul.innerHTML = list.length ? list.map(c=>`
@@ -619,36 +727,42 @@ async function loadCultos(){
         <div class="t"><b>${esc(c.titulo)}</b><span>${esc(fmtData(c.data,c.hora))} · ${c.presentes}/${c.total} presentes</span></div>
         <span class="badge ${c.status==='Encerrado'?'':'live'}">${esc(c.status)}</span>
       </button></li>`).join('')
-      : '<li class="mut small">Nenhum culto ainda. O primeiro a gente nunca esquece.</li>';
+      : (isLeader()
+          ? '<li class="mut small">Nenhum culto ainda. O primeiro a gente nunca esquece.</li>'
+          : '<li class="card empty-box"><b>Nenhum culto aberto ainda</b><span class="mut small">Assim que o líder abrir o culto, ele aparece aqui sozinho.</span></li>');
   };
   render(LS.get('cultosCache', []));
   try{ const r=await api().cultos(); LS.set('cultosCache', r.cultos); render(r.cultos); setOnline(true); }
   catch(err){ if(!(err instanceof ApiError)) setOnline(false); else toast(err.message); }
 }
 $('#cList').addEventListener('click', e=>{ const b=e.target.closest('button[data-id]'); if(b) openCulto(b.dataset.id); });
+/* Obreiro esperando o culto abrir: atualiza a lista sozinho */
+setInterval(()=>{ if(S.screen==='cultos' && !document.hidden && S.user && !isLeader()) loadCultos(); }, 10000);
 
 /* =========================================================
    CULTO: estado, marcação e sincronização
    ========================================================= */
 function setLayout(L){
   if(!L) return;
-  const changed = !S.layout || L.fileiras!==S.layout.fileiras || L.lugares!==S.layout.lugares;
+  L = normLayout(L);
+  const changed = JSON.stringify([S.layout.A,S.layout.B]) !== JSON.stringify([L.A,L.B]);
   S.layout = L; LS.set('layout', L);
-  if(changed && !S.editing && S.screen==='mapa') buildMainMap();
+  if(changed && !S.editing && S.screen==='mapa'){ buildMainMap(); if(!isLeader()) toast('O líder atualizou o layout do templo.'); }
 }
 
 function applyServer(r){
   if(!S.culto || r.culto.id!==S.culto.id) return;
   if(r.versao < S.versao) return;
-  S.culto = r.culto; S.occ = new Set(r.occ); S.versao = r.versao;
-  LS.set('st_'+r.culto.id, { culto:r.culto, occ:r.occ, versao:r.versao });
+  const occ = (r.occ||[]).map(normId);
+  S.culto = r.culto; S.occ = new Set(occ); S.versao = r.versao;
+  LS.set('st_'+r.culto.id, { culto:r.culto, occ, versao:r.versao });
   setLayout(r.layout);
   refresh();
 }
 
 function enterCulto(r){
   S.culto = r.culto; S.versao = 0;
-  S.pending = new Map(LS.get('pend_'+r.culto.id, []));
+  S.pending = isLeader() ? new Map(LS.get('pend_'+r.culto.id, []).map(([k,v])=>[normId(k),v])) : new Map();
   LS.set('cultoId', r.culto.id);
   show('mapa');
   buildMainMap();
@@ -668,8 +782,16 @@ async function openCulto(id){
 
 function savePending(){ if(S.culto) LS.set('pend_'+S.culto.id, [...S.pending]); setSync(); }
 
+let viewerToastAt=0;
+function viewerNotice(){
+  if(Date.now()-viewerToastAt < 2500) return;
+  viewerToastAt=Date.now();
+  toast('Modo visualização: só o líder marca lugares. Você vê tudo em tempo real.');
+}
+
 function setSeats(ids, v){
   if(!S.culto) return;
+  if(!isLeader()){ viewerNotice(); return; }
   if(S.culto.status==='Encerrado'){ toast('Culto encerrado. O mapa agora é só pra consulta.'); return; }
   ids.forEach(id=>{ if(S.occ.has(id)===v) S.pending.delete(id); else S.pending.set(id, v); });
   vib(); savePending(); refresh(); scheduleFlush();
@@ -679,7 +801,7 @@ function toggle(id){ setSeats([id], !isOcc(id)); }
 let flushT;
 function scheduleFlush(){ clearTimeout(flushT); flushT=setTimeout(flush, 350); }
 async function flush(){
-  if(S.flushing || !S.pending.size || !S.culto) return;
+  if(S.flushing || !S.pending.size || !S.culto || !isLeader()) return;
   S.flushing = true;
   const id = S.culto.id;
   const ops = [...S.pending].map(([s,v])=>({ s, v }));
@@ -713,8 +835,6 @@ setInterval(async ()=>{
 }, 1000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ lastPoll=0; if(S.screen==='mapa') keepAwake(true); } });
 window.addEventListener('online', ()=>{ lastPoll=0; flush(); });
-
-/* Sincroniza abas no modo local */
 window.addEventListener('storage', e=>{
   if(isLocal() && S.culto && e.key==='cc_localdb'){ Local.state(S.culto.id).then(applyServer).catch(()=>{}); }
 });
@@ -724,20 +844,34 @@ window.addEventListener('storage', e=>{
    ========================================================= */
 function mapHTML(L, opts){
   opts = opts || {};
-  const tag = opts.mini ? 'span' : 'button';
-  const F=L.fileiras, n=L.lugares;
+  const mini = !!opts.mini, tag = mini ? 'span' : 'button';
+  const R = nRows(L), base = opts.base;
   let h = '<div class="pulpito">PÚLPITO</div>';
-  h += '<div></div><div class="ala-name">ALA OESTE</div><div></div><div class="ala-name">ALA LESTE</div><div></div>';
-  for(let r=1;r<=F;r++){
-    const nw = opts.newFrom && r>opts.newFrom ? ' new' : '';
-    const lab = `<${tag} class="flab" ${opts.mini?'':`data-r="${r}" aria-label="Ampliar fileira ${r}"`}>F${r}</${tag}>`;
-    h += lab + `<div class="ala${nw}">`;
-    for(let s=n;s>=1;s--) h += `<${tag} class="seat" data-id="O-${r}-${s}" ${opts.mini?'':`aria-label="Ala Oeste F${r} lugar ${s}"`}></${tag}>`;
+  h += '<div></div><div class="ala-name">LADO A</div><div></div><div class="ala-name">LADO B</div><div></div>';
+  for(let r=1;r<=R;r++){
+    const a=seatsOf(L,'A',r), b=seatsOf(L,'B',r);
+    const label = side => {
+      const off = side==='A' ? !a : !b;
+      return mini ? `<span class="flab">F${r}</span>`
+        : `<button class="flab${off?' off':''}" data-r="${r}" aria-label="Fileira ${r}">F${r}</button>`;
+    };
+    const alaCls = (side,n) => {
+      let c = 'ala '+side.toLowerCase();
+      if(!n) c+=' gone';
+      if(base && seatsOf(base,side,r)!==n) c+=' chg';
+      return c;
+    };
+    h += label('A');
+    h += `<div class="${alaCls('A',a)}" data-r="${r}">`;
+    if(!a && opts.edit) h += 'SEM FILEIRA';
+    for(let s=a;s>=1;s--) h += `<${tag} class="seat" data-id="A-${r}-${s}"${mini?'':` aria-label="Lado A F${r} lugar ${s}"`}></${tag}>`;
     h += '</div>';
-    if(r===1) h += `<div class="corr" style="grid-row:3 / span ${F}"><span>CORREDOR CENTRAL</span></div>`;
-    h += `<div class="ala${nw}">`;
-    for(let s=1;s<=n;s++) h += `<${tag} class="seat" data-id="L-${r}-${s}" ${opts.mini?'':`aria-label="Ala Leste F${r} lugar ${s}"`}></${tag}>`;
-    h += '</div>' + lab;
+    if(r===1) h += `<div class="corr" style="grid-row:3 / span ${R}"><span>CORREDOR CENTRAL</span></div>`;
+    h += `<div class="${alaCls('B',b)}" data-r="${r}">`;
+    if(!b && opts.edit) h += 'SEM FILEIRA';
+    for(let s=1;s<=b;s++) h += `<${tag} class="seat" data-id="B-${r}-${s}"${mini?'':` aria-label="Lado B F${r} lugar ${s}"`}></${tag}>`;
+    h += '</div>';
+    h += label('B');
   }
   return h;
 }
@@ -746,17 +880,23 @@ function viewLayout(){ return S.editing ? S.draft : S.layout; }
 
 function buildMainMap(){
   const L = viewLayout();
-  $('#map').innerHTML = mapHTML(L, { newFrom: S.editing ? S.layout.fileiras : 0 });
+  const m=$('#map');
+  m.classList.toggle('editing', S.editing);
+  m.innerHTML = mapHTML(L, S.editing ? { edit:true, base:S.layout } : {});
   seatEls = new Map();
-  $('#map').querySelectorAll('.seat').forEach(el=>seatEls.set(el.dataset.id, el));
+  m.querySelectorAll('.seat').forEach(el=>seatEls.set(el.dataset.id, el));
+  $('#legend').innerHTML = S.editing
+    ? '<span><i class="sw c"></i>Alterado</span><span><i class="sw g"></i>Sem fileira</span>'
+    : '<span><i class="sw f"></i>Livre</span><span><i class="sw o"></i>Ocupado</span>';
   fitMap(); refresh();
 }
 
 function fitMap(){
   const wrap=$('#mapWrap'); if(!wrap.clientWidth) return;
-  const n=viewLayout().lugares;
-  const fixed = 2*28 + 24 + 4*4 + 2*(n-1)*2;
-  let seat = Math.floor((wrap.clientWidth - fixed) / (2*n));
+  const L=viewLayout();
+  const mA=Math.max(1,...L.A,0), mB=Math.max(1,...L.B,0);
+  const fixed = 2*28 + 24 + 4*4 + ((mA-1)+(mB-1))*2;
+  let seat = Math.floor((wrap.clientWidth - fixed) / (mA+mB));
   seat = Math.max(9, Math.min(28, seat));
   seat = Math.round(seat * S.zoom);
   $('#map').style.setProperty('--seat', seat+'px');
@@ -766,51 +906,57 @@ $('#zIn').addEventListener('click', ()=>{ S.zoom=Math.min(2.6, +(S.zoom+0.4).toF
 $('#zOut').addEventListener('click', ()=>{ S.zoom=Math.max(1, +(S.zoom-0.4).toFixed(1)); LS.set('zoom',S.zoom); fitMap(); });
 
 $('#map').addEventListener('click', e=>{
-  if(S.editing){ toast('Você está no Modo Edição. Salve ou cancele pra marcar lugares.'); return; }
-  const seat=e.target.closest('.seat'); if(seat){ toggle(seat.dataset.id); return; }
-  const f=e.target.closest('.flab'); if(f) openRow(+f.dataset.r);
+  if(S.editing){
+    const t = e.target.closest('[data-r]');
+    if(t) openRowEdit(+t.dataset.r);
+    return;
+  }
+  const f=e.target.closest('.flab'); if(f){ openRow(+f.dataset.r); return; }
+  const seat=e.target.closest('.seat'); if(seat) toggle(seat.dataset.id);
 });
 
 function stats(L){
-  const F=L.fileiras, n=L.lugares;
-  const rows=[], alas={O:0,L:0}; let occ=0;
-  for(let r=1;r<=F;r++){
-    const row={O:0,L:0};
-    for(const a of ['O','L']) for(let s=1;s<=n;s++) if(isOcc(sid(a,r,s))){ row[a]++; alas[a]++; occ++; }
+  const R=nRows(L), rows=[], sides={A:0,B:0}; let occ=0;
+  for(let r=1;r<=R;r++){
+    const row={ A:0, B:0, tA:seatsOf(L,'A',r), tB:seatsOf(L,'B',r) };
+    for(const a of SIDES) for(let s=1;s<=row['t'+a];s++) if(isOcc(sid(a,r,s))){ row[a]++; sides[a]++; occ++; }
     rows.push(row);
   }
-  const total=2*F*n;
-  return { total, occ, free:total-occ, pct: total?occ/total:0, alas, rows, perAla:F*n, perRow:2*n, n };
+  const tot = { A:sumSide(L,'A'), B:sumSide(L,'B') };
+  const total = tot.A+tot.B;
+  return { total, occ, free:total-occ, pct: total?occ/total:0, sides, tot, rows };
 }
 
 function refresh(){
   if(!S.culto) return;
-  const L=viewLayout();
-  seatEls.forEach((el,id)=>{
-    el.className = 'seat' + (isOcc(id)?' o':'') + (S.pending.has(id)?' p':'');
-  });
-  const st=stats(L);
+  if(!S.editing) seatEls.forEach((el,id)=>{ el.className = 'seat' + (isOcc(id)?' o':'') + (S.pending.has(id)?' p':''); });
+  const st=stats(S.layout);
   $('#mTitulo').textContent = S.culto.titulo;
   $('#mSub').textContent = fmtData(S.culto.data, S.culto.hora);
   $('#nFree').textContent=st.free; $('#nOcc').textContent=st.occ; $('#nTot').textContent=st.total; $('#nPct').textContent=fmtPct(st.pct);
-  renderBanner(st, L);
+  $('#sidesBox').innerHTML = SIDES.map(a=>{
+    const t=st.tot[a], o=st.sides[a], p=t?o/t:0;
+    return `<div class="side-ct"><div class="lt"><span>Lado ${a}</span><span>${t-o} livres</span></div><div class="pbar"><i style="width:${p*100}%"></i></div><small>${o}/${t} ocupados · ${rowsOf(S.layout,a)} fileiras</small></div>`;
+  }).join('');
+  renderBanner(st);
   if(S.editing) renderEditSum();
   if(S.rowOpen) renderRow();
+  if(S.reRow) renderRowEdit();
   if(S.screen==='rel') renderReport();
   setSync();
 }
 
 const ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
-function renderBanner(st, L){
-  const b=$('#banner');
-  if(S.editing){ b.className='banner info'; b.innerHTML='<span><b>Modo Edição</b> · Mudanças só valem depois de salvar.</span>'; return; }
+function renderBanner(st){
+  const b=$('#banner'), L=S.layout;
+  if(S.editing){ b.className='banner edit'; b.innerHTML='<span><b>Modo Edição</b> · Toque no F de uma fileira pra mexer só nela. Nada muda pra equipe até salvar.</span>'; return; }
   if(S.culto.status==='Encerrado'){ b.className='banner info'; b.innerHTML='<span><b>Culto encerrado</b> · Mapa só para consulta.</span>'; return; }
   if(st.free===0){ b.className='banner danger'; b.innerHTML=ICON_WARN+'<span><b>Templo lotado!</b> Hora de buscar as cadeiras extras.</span>'; return; }
-  const freeO=st.perAla-st.alas.O, freeL=st.perAla-st.alas.L;
-  const a = freeO>=freeL ? 'O' : 'L';
+  const freeA=st.tot.A-st.sides.A, freeB=st.tot.B-st.sides.B;
+  const a = freeA>=freeB ? 'A' : 'B';
   const rows=[];
-  for(let r=1;r<=L.fileiras && rows.length<3;r++){ const f=L.lugares-st.rows[r-1][a]; if(f>0) rows.push(`F${r} (${f})`); }
-  const dir = `Direcionar para Ala ${ALA[a]}: ${rows.join(', ')}`;
+  for(let r=1;r<=nRows(L) && rows.length<3;r++){ const f=seatsOf(L,a,r)-st.rows[r-1][a]; if(f>0) rows.push(`F${r} (${f})`); }
+  const dir = `Direcionar para Lado ${a}: ${rows.join(', ')}`;
   if(st.pct>=.9){ b.className='banner danger'; b.innerHTML=`${ICON_WARN}<span><b>Quase lotado: ${fmtPct(st.pct)}</b> · ${dir}</span>`; }
   else if(st.pct>=.6){ b.className='banner warn'; b.innerHTML=`${ICON_WARN}<span><b>Atenção: lotação ${fmtPct(st.pct)}</b> · ${dir}</span>`; }
   else { b.className='banner'; b.innerHTML=`<span><b>Lotação ${fmtPct(st.pct)}</b> · ${dir}</span>`; }
@@ -823,22 +969,26 @@ function closeRow(){ S.rowOpen=0; if(dlg.open) dlg.close(); }
 dlg.addEventListener('close', ()=>S.rowOpen=0);
 dlg.addEventListener('click', e=>{ if(e.target===dlg) closeRow(); });
 $('#rdClose').addEventListener('click', closeRow);
-function rowIds(r){ const ids=[]; for(const a of ['O','L']) for(let s=1;s<=S.layout.lugares;s++) ids.push(sid(a,r,s)); return ids; }
+function rowIds(r, L){ L=L||S.layout; const ids=[]; for(const a of SIDES) for(let s=1;s<=seatsOf(L,a,r);s++) ids.push(sid(a,r,s)); return ids; }
 function renderRow(){
-  const r=S.rowOpen, n=S.layout.lugares;
-  if(r>S.layout.fileiras){ closeRow(); return; }
+  const r=S.rowOpen, L=S.layout;
+  if(r>nRows(L)){ closeRow(); return; }
   const ids=rowIds(r), occ=ids.filter(isOcc).length;
   $('#rdT').textContent = 'Fileira F'+r;
-  $('#rdSub').textContent = `${ids.length-occ} livres · ${occ} ocupados`;
-  const seatB = (a,s) => { const id=sid(a,r,s); return `<button class="seat${isOcc(id)?' o':''}${S.pending.has(id)?' p':''}" data-id="${id}" aria-label="Ala ${ALA[a]} lugar ${s}">${s}</button>`; };
-  let o='', l='';
-  for(let s=n;s>=1;s--) o+=seatB('O',s);
-  for(let s=1;s<=n;s++) l+=seatB('L',s);
-  $('#rdO').style.setProperty('--n',n); $('#rdL').style.setProperty('--n',n);
-  $('#rdO').innerHTML=o; $('#rdL').innerHTML=l;
-  $('#rdPrev').disabled = r<=1; $('#rdNext').disabled = r>=S.layout.fileiras;
+  $('#rdSub').textContent = `${ids.length-occ} livres · ${occ} ocupados` + (isLeader() ? '' : ' · só visualização');
+  const seatB = (a,s) => { const id=sid(a,r,s); return `<button class="seat${isOcc(id)?' o':''}${S.pending.has(id)?' p':''}" data-id="${id}" aria-label="Lado ${a} lugar ${s}"${isLeader()?'':' tabindex="-1"'}>${s}</button>`; };
+  for(const a of SIDES){
+    const n=seatsOf(L,a,r), box=$('#rd'+a);
+    if(!n){ box.style.setProperty('--n',1); box.innerHTML='<div class="rd-none">Esta fileira não existe no Lado '+a+'</div>'; continue; }
+    let h='';
+    const cols=Math.max(n,6);
+    if(a==='A'){ for(let i=0;i<cols-n;i++) h+='<span></span>'; for(let s=n;s>=1;s--) h+=seatB(a,s); }
+    else for(let s=1;s<=n;s++) h+=seatB(a,s);
+    box.style.setProperty('--n', cols); box.innerHTML=h;
+  }
+  $('#rdPrev').disabled = r<=1; $('#rdNext').disabled = r>=nRows(L);
 }
-['#rdO','#rdL'].forEach(id=>$(id).addEventListener('click', e=>{ const s=e.target.closest('.seat'); if(s) toggle(s.dataset.id); }));
+['#rdA','#rdB'].forEach(id=>$(id).addEventListener('click', e=>{ const s=e.target.closest('.seat'); if(s) toggle(s.dataset.id); }));
 $('#rdFill').addEventListener('click', ()=>{ const ids=rowIds(S.rowOpen).filter(id=>!isOcc(id)); if(!ids.length){ toast('Essa fileira já está cheia.'); return; } setSeats(ids,true); toast(`F${S.rowOpen} lotada. Chegou a caravana!`); });
 $('#rdFree').addEventListener('click', ()=>{
   const ids=rowIds(S.rowOpen).filter(isOcc);
@@ -847,44 +997,142 @@ $('#rdFree').addEventListener('click', ()=>{
   setSeats(ids,false);
 });
 $('#rdPrev').addEventListener('click', ()=>{ if(S.rowOpen>1){ S.rowOpen--; renderRow(); } });
-$('#rdNext').addEventListener('click', ()=>{ if(S.rowOpen<S.layout.fileiras){ S.rowOpen++; renderRow(); } });
+$('#rdNext').addEventListener('click', ()=>{ if(S.rowOpen<nRows(S.layout)){ S.rowOpen++; renderRow(); } });
 
 /* =========================================================
-   MODO EDIÇÃO (só líder)
+   MODO EDIÇÃO (só líder) · Lado A e Lado B separados
    ========================================================= */
-$('#bEdit').addEventListener('click', ()=>{
-  if(S.user.role!=='lider') return;
-  S.editing=true; S.draft={ fileiras:S.layout.fileiras, lugares:S.layout.lugares };
-  $('#editPanel').hidden=false; $('#mActions').hidden=true;
-  buildMainMap();
-  $('#editPanel').scrollIntoView({ behavior:'smooth', block:'nearest' });
-});
-function cancelEdit(){ S.editing=false; S.draft=null; $('#editPanel').hidden=true; $('#mActions').hidden=false; buildMainMap(); }
-$('#eCancel').addEventListener('click', cancelEdit);
-$('#eAdd').addEventListener('click', ()=>{ if(S.draft.fileiras>=60){ toast('60 fileiras é o limite. Hora de pensar num templo novo!'); return; } S.draft.fileiras++; buildMainMap(); toast(`F${S.draft.fileiras} adicionada ao fundo.`); });
-$('#eRem').addEventListener('click', ()=>{
-  if(S.draft.fileiras<=1){ toast('Sem fileira nenhuma o culto vira em pé.'); return; }
-  const r=S.draft.fileiras;
-  const busy = rowIds(r).filter(isOcc).length;
-  if(r<=S.layout.fileiras && busy && !confirm(`A F${r} tem ${busy} pessoas marcadas neste culto. Remover mesmo assim?`)) return;
-  S.draft.fileiras--; buildMainMap();
-});
-$('#eLm').addEventListener('click', ()=>{ if(S.draft.lugares>1){ S.draft.lugares--; buildMainMap(); } });
-$('#eLp').addEventListener('click', ()=>{ if(S.draft.lugares<30){ S.draft.lugares++; buildMainMap(); } else toast('30 lugares por ala é o limite.'); });
-function renderEditSum(){
-  const d=S.draft, t=2*d.fileiras*d.lugares, old=2*S.layout.fileiras*S.layout.lugares;
-  $('#eL').textContent=d.lugares;
-  const diff=t-old;
-  $('#eSum').textContent = `F1 a F${d.fileiras} · ${d.lugares*2} por fileira · Total: ${t} lugares` + (diff ? ` (${diff>0?'+':''}${diff})` : '');
+function setDraft(side, r, v){
+  const arr = S.draft[side];
+  while(arr.length < r) arr.push(0);
+  arr[r-1] = Math.max(0, Math.min(30, v));
+  S.draft[side] = trimSide(arr);
 }
+function occupiedIn(side, r, fromSeat){
+  let n=0; const max=seatsOf(S.layout,side,r);
+  for(let s=(fromSeat||1); s<=max; s++) if(isOcc(sid(side,r,s))) n++;
+  return n;
+}
+function selectSide(side){
+  S.editSide = side;
+  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.side===side)));
+  S.bulk = commonSeats(S.draft, side);
+  renderEditSum();
+}
+$$('.seg button').forEach(b=>b.addEventListener('click', ()=>selectSide(b.dataset.side)));
+
+$('#bEdit').addEventListener('click', ()=>{
+  if(!isLeader()) return;
+  S.editing=true; S.draft={ A:S.layout.A.slice(), B:S.layout.B.slice() };
+  $('#editPanel').hidden=false; $('#mActions').hidden=true; $('#counters').hidden=true; $('#sidesBox').hidden=true;
+  selectSide('A');
+  buildMainMap();
+  toast('Modo Edição ligado. Toque no F de qualquer fileira pra mexer só nela.');
+});
+function closeEdit(){
+  S.editing=false; S.draft=null;
+  $('#editPanel').hidden=true; $('#mActions').hidden=false; $('#counters').hidden=false; $('#sidesBox').hidden=false;
+  closeRowEdit(); buildMainMap();
+}
+function cancelEdit(){ closeEdit(); }
+$('#eCancel').addEventListener('click', ()=>{
+  const dirty = JSON.stringify([S.draft.A,S.draft.B]) !== JSON.stringify([S.layout.A,S.layout.B]);
+  if(dirty && !confirm('Descartar as mudanças no layout?')) return;
+  cancelEdit();
+});
+$('#eAdd').addEventListener('click', ()=>{
+  const side=S.editSide, arr=S.draft[side];
+  if(arr.length>=60){ toast('60 fileiras é o limite. Hora de pensar num templo novo!'); return; }
+  arr.push(commonSeats(S.draft, side));
+  buildMainMap();
+  toast(`F${arr.length} adicionada ao fundo do Lado ${side}.`);
+});
+$('#eRem').addEventListener('click', ()=>{
+  const side=S.editSide, arr=S.draft[side];
+  if(!arr.length){ toast(`O Lado ${side} já está sem fileiras.`); return; }
+  const r=arr.length;
+  if(!S.draft[side==='A'?'B':'A'].length && rowsOf(S.draft,side)===1){ toast('Sem fileira nenhuma o culto vira em pé.'); return; }
+  const busy=occupiedIn(side,r);
+  if(busy && !confirm(`A F${r} do Lado ${side} tem ${busy} pessoas marcadas neste culto. Remover mesmo assim?`)) return;
+  arr.pop(); S.draft[side]=trimSide(arr);
+  buildMainMap();
+  toast(`F${r} removida do Lado ${side}. O outro lado continua igual.`);
+});
+$('#eLm').addEventListener('click', ()=>{ if(S.bulk>1){ S.bulk--; renderEditSum(); } });
+$('#eLp').addEventListener('click', ()=>{ if(S.bulk<30){ S.bulk++; renderEditSum(); } else toast('30 lugares por fileira é o limite.'); });
+$('#eApply').addEventListener('click', ()=>{
+  const side=S.editSide;
+  if(!S.draft[side].length){ toast(`O Lado ${side} não tem fileiras. Adicione uma primeiro.`); return; }
+  S.draft[side] = S.draft[side].map(v=>v ? S.bulk : 0);
+  buildMainMap();
+  toast(`Lado ${side}: ${S.bulk} lugares em cada fileira (as fileiras tiradas continuam fora).`);
+});
+function renderEditSum(){
+  const d=S.draft, side=S.editSide; if(!d) return;
+  $('#eL').textContent=S.bulk;
+  $('#eAdd').textContent = `+ Adicionar fileira ao fundo do Lado ${side}`;
+  $('#eRem').textContent = `Remover última fileira do Lado ${side}`;
+  $('#eBulkHint').textContent = `do Lado ${side} (não mexe nas fileiras tiradas)`;
+  $('#eApply').textContent = `Aplicar ${S.bulk} lugares no Lado ${side}`;
+  const t=totalOf(d), old=totalOf(S.layout), diff=t-old;
+  $('#eSum').innerHTML =
+    SIDES.map(a=>`<span><b>Lado ${a}:</b> ${rowsOf(d,a)} fileiras · ${sumSide(d,a)} lugares</span>`).join('') +
+    `<span><b>Total: ${t} lugares</b>${diff ? ` <span class="mut">(${diff>0?'+':''}${diff})</span>` : ''}</span>`;
+}
+
+/* Fileira no Modo Edição */
+const reDlg=$('#reDlg');
+function openRowEdit(r){ S.reRow=r; renderRowEdit(); if(!reDlg.open) reDlg.showModal(); }
+function closeRowEdit(){ S.reRow=0; if(reDlg.open) reDlg.close(); }
+reDlg.addEventListener('close', ()=>{ S.reRow=0; });
+reDlg.addEventListener('click', e=>{ if(e.target===reDlg) closeRowEdit(); });
+$('#reClose').addEventListener('click', closeRowEdit);
+function renderRowEdit(){
+  const r=S.reRow; if(!r || !S.draft) return;
+  $('#reT').textContent = 'Editar fileira F'+r;
+  $$('#reDlg .re-side').forEach(box=>{
+    const side=box.dataset.side, n=seatsOf(S.draft,side,r), was=seatsOf(S.layout,side,r);
+    box.querySelector('[data-v]').textContent = n;
+    box.querySelector('[data-info]').textContent = n ? `${n} lugares` + (n!==was ? ` (era ${was||'sem fileira'})` : '') : 'Sem fileira deste lado' + (was ? ` (era ${was})` : '');
+    const t=box.querySelector('[data-toggle]');
+    t.textContent = n ? `Tirar a F${r} do Lado ${side}` : `Recolocar a F${r} no Lado ${side}`;
+    t.className = 'btn ' + (n ? 'outline-danger' : '');
+  });
+  $('#rePrev').disabled = r<=1;
+  $('#reNext').disabled = r>=Math.max(nRows(S.draft), nRows(S.layout));
+}
+$$('#reDlg .re-side').forEach(box=>{
+  const side=box.dataset.side;
+  box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click', ()=>{
+    const r=S.reRow, n=seatsOf(S.draft,side,r), v=n+(+b.dataset.d);
+    if(v<0) return; if(v>30){ toast('30 lugares por fileira é o limite.'); return; }
+    if(v<n){ const busy=occupiedIn(side,r,v+1); if(busy && !confirm(`${busy} pessoa(s) estão marcadas nos lugares que vão sumir. Continuar?`)) return; }
+    setDraft(side,r,v); buildMainMap(); renderRowEdit();
+  }));
+  box.querySelector('[data-toggle]').addEventListener('click', ()=>{
+    const r=S.reRow, n=seatsOf(S.draft,side,r);
+    if(n){
+      const busy=occupiedIn(side,r);
+      if(busy && !confirm(`A F${r} do Lado ${side} tem ${busy} pessoa(s) marcadas neste culto. Tirar mesmo assim?`)) return;
+      setDraft(side,r,0); toast(`F${r} tirada do Lado ${side}. O Lado ${side==='A'?'B':'A'} não mudou.`);
+    } else {
+      setDraft(side,r, seatsOf(S.layout,side,r) || commonSeats(S.draft,side));
+    }
+    buildMainMap(); renderRowEdit();
+  });
+});
+$('#rePrev').addEventListener('click', ()=>{ if(S.reRow>1){ S.reRow--; renderRowEdit(); } });
+$('#reNext').addEventListener('click', ()=>{ S.reRow++; renderRowEdit(); });
+
 $('#eSave').addEventListener('click', async ()=>{
+  const d={ A:trimSide(S.draft.A), B:trimSide(S.draft.B) };
+  if(!d.A.length && !d.B.length){ toast('O templo precisa de pelo menos uma fileira.'); return; }
   const b=$('#eSave'); b.disabled=true; b.textContent='Salvando…';
   try{
-    const r = await api().saveLayout(S.draft);
-    S.editing=false; S.draft=null; $('#editPanel').hidden=true; $('#mActions').hidden=false;
-    S.layout=r.layout; LS.set('layout', r.layout);
-    buildMainMap();
-    toast('Layout salvo e enviado para todos os obreiros.');
+    const r = await api().saveLayout(d);
+    S.layout = normLayout(r.layout); LS.set('layout', S.layout);
+    closeEdit();
+    toast('Layout salvo e enviado para toda a equipe.');
   }catch(err){ toast(err instanceof ApiError ? err.message : 'Sem internet. O layout precisa de conexão pra salvar.'); }
   finally{ b.disabled=false; b.textContent='Salvar layout'; }
 });
@@ -893,12 +1141,11 @@ $('#eSave').addEventListener('click', async ()=>{
    RELATÓRIO
    ========================================================= */
 $('#bRel').addEventListener('click', ()=>show('rel'));
-function bands(st, L){
-  const F=L.fileiras, size=Math.ceil(F/3), out=[];
-  for(let i=0;i<F;i+=size){
-    const a=i+1, z=Math.min(F,i+size);
-    let o=0; for(let r=a;r<=z;r++) o+=st.rows[r-1].O+st.rows[r-1].L;
-    const t=(z-a+1)*st.perRow;
+function bands(st){
+  const R=st.rows.length, size=Math.ceil(R/3)||1, out=[];
+  for(let i=0;i<R;i+=size){
+    const a=i+1, z=Math.min(R,i+size);
+    let o=0,t=0; for(let r=a;r<=z;r++){ const x=st.rows[r-1]; o+=x.A+x.B; t+=x.tA+x.tB; }
     out.push({ a, z, pct: t?o/t:0, o, t });
   }
   return out;
@@ -910,15 +1157,17 @@ function renderReport(){
   $('#rData').textContent = fmtData(S.culto.data, S.culto.hora) + (S.culto.status==='Encerrado' ? ' · Encerrado' : ' · Ao vivo');
   $('#rPres').textContent=st.occ; $('#rLiv').textContent=st.free; $('#rTot').textContent=st.total; $('#rPct').textContent=fmtPct(st.pct);
   $('#rBar').style.width=(st.pct*100)+'%';
-  $('#rAlas').innerHTML = ['O','L'].map(a=>{
-    const p=st.perAla?st.alas[a]/st.perAla:0;
-    return `<div class="line"><div class="lt"><span>Ala ${ALA[a]} ${st.alas[a]}/${st.perAla}</span><span>${fmtPct(p)}</span></div><div class="pbar"><i style="width:${p*100}%"></i></div></div>`;
+  $('#rAlas').innerHTML = SIDES.map(a=>{
+    const t=st.tot[a], p=t?st.sides[a]/t:0;
+    return `<div class="line"><div class="lt"><span>Lado ${a} ${st.sides[a]}/${t}</span><span>${fmtPct(p)}</span></div><div class="pbar"><i style="width:${p*100}%"></i></div></div>`;
   }).join('');
-  $('#rBands').innerHTML = bands(st,L).map(b=>`<div class="band"><span>F${b.a} a F${b.z} · ${b.pct===1?'lotadas':b.o+'/'+b.t}</span><em>${fmtPct(b.pct)}</em></div>`).join('');
-  $('#rRows').innerHTML = st.rows.map((r,i)=>{ const o=r.O+r.L, p=o/st.perRow; return `<div class="rowstat"><b>F${i+1}</b><div class="pbar"><i style="width:${p*100}%"></i></div><span>${o}/${st.perRow}</span></div>`; }).join('');
+  $('#rBands').innerHTML = bands(st).map(b=>`<div class="band"><span>F${b.a} a F${b.z} · ${b.pct===1?'lotadas':b.o+'/'+b.t}</span><em>${fmtPct(b.pct)}</em></div>`).join('');
+  const cell = (o,t) => t ? `<div class="pbar"><i style="width:${o/t*100}%"></i></div>` : '<span class="mut">—</span>';
+  $('#rRows').innerHTML = '<div class="rowstat head"><span></span><span>Lado A</span><span>Lado B</span><span>Total</span></div>' +
+    st.rows.map((r,i)=>{ const o=r.A+r.B, t=r.tA+r.tB; return `<div class="rowstat"><b>F${i+1}</b>${cell(r.A,r.tA)}${cell(r.B,r.tB)}<span>${o}/${t}</span></div>`; }).join('');
   const rm=$('#rMap'); rm.innerHTML = mapHTML(L, { mini:true });
   rm.querySelectorAll('.seat').forEach(el=>{ if(isOcc(el.dataset.id)) el.classList.add('o'); });
-  const lider = S.user && S.user.role==='lider';
+  const lider = isLeader();
   $('#bEncerrar').hidden = !lider;
   $('#bEncerrar').textContent = S.culto.status==='Encerrado' ? 'Reabrir culto' : 'Encerrar culto';
   $('#bEncerrar').className = 'btn wide no-print ' + (S.culto.status==='Encerrado' ? '' : 'danger');
@@ -932,15 +1181,16 @@ $('#bWa').addEventListener('click', ()=>{
     `👥 Presentes: *${st.occ}*`,
     `🪑 Livres: ${st.free}`,
     `📊 Total: ${st.total} · Lotação: *${fmtPct(st.pct)}*`, '',
-    '*Por ala*',
-    ...['O','L'].map(a=>`Ala ${ALA[a]}: ${st.alas[a]}/${st.perAla} (${fmtPct(st.perAla?st.alas[a]/st.perAla:0)})`), '',
+    '*Por lado*',
+    ...SIDES.map(a=>`Lado ${a}: ${st.sides[a]}/${st.tot[a]} (${fmtPct(st.tot[a]?st.sides[a]/st.tot[a]:0)})`), '',
     '*Por fileiras*',
-    ...bands(st,L).map(b=>`F${b.a} a F${b.z}: ${fmtPct(b.pct)}`), '',
+    ...bands(st).map(b=>`F${b.a} a F${b.z}: ${fmtPct(b.pct)}`), '',
     `_Enviado por ${S.user ? S.user.nome : 'obreiro'}_`
   ].join('\n');
   window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank');
 });
 $('#bEncerrar').addEventListener('click', async ()=>{
+  if(!isLeader()) return;
   const reabrir = S.culto.status==='Encerrado';
   if(!reabrir && !confirm('Encerrar o culto? Ninguém mais consegue marcar lugares, e os números ficam guardados na planilha.')) return;
   try{
@@ -955,7 +1205,19 @@ window.addEventListener('afterprint', ()=>{ $('#rRowsBox').open=false; });
 /* =========================================================
    INÍCIO
    ========================================================= */
-autoDetect().finally(()=>{ connLabel(); if(S.user) afterLogin(); else show('login'); });
+autoDetect().finally(()=>{
+  connLabel();
+  if(S.user){
+    // Confere o papel com a planilha (se o PIN mudou, pede login de novo)
+    api().login(S.user.nome, S.user.pin).then(r=>{
+      if(r.role!==S.user.role){ S.user.role=r.role; LS.set('user',S.user); applyRoleUI(); if(S.screen==='mapa') buildMainMap(); }
+      setLayout(r.layout);
+    }).catch(err=>{
+      if(err instanceof ApiError){ toast('Seu PIN mudou. Entre de novo.'); S.user=null; LS.del('user'); LS.del('cultoId'); show('login'); }
+    });
+    afterLogin();
+  } else show('login');
+});
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
