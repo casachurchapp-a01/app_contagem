@@ -17,7 +17,7 @@ Instala direto pelo navegador (sem App Store nem Play Store) e usa uma **Planilh
 - **Modo Edição (só líder), cada lado independente:**
   - Escolha **Lado A** ou **Lado B** e adicione/remova fileiras no fundo daquele lado
   - Mude quantos lugares tem cada fileira daquele lado
-  - Toque no **F** de qualquer fileira para **tirar só aquela fileira de um lado** (ex.: tirar a F5 do Lado A e manter a F5 do Lado B) ou mudar só os lugares dela
+  - **Lista fileira por fileira:** cada fileira tem − e + para mudar os lugares de cada lado e ✕ para tirar a fileira só daquele lado (ex.: tirar a F5 do Lado A e manter a F5 do Lado B). Fileira tirada fica como "sem fileira" com o botão **Pôr** para voltar. Tocar no F do mapa pula até a fileira na lista
   - **Salvar layout** envia para todos
 - **Relatório:** presentes, livres, lotação por lado e por fileiras, mapa de ocupação, **Exportar PDF** e **Enviar no WhatsApp**
 - **Histórico:** cada toque fica registrado na aba Log (quem, onde e quando)

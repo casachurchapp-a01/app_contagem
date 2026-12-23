@@ -164,6 +164,20 @@ h1,h2,h3{margin:0;line-height:1.15}
 .edit-sum{display:grid;gap:4px;font-size:.9rem;background:var(--s2);border-radius:12px;padding:10px 12px}
 .edit-sum b{font-weight:800}
 .hr{border:0;border-top:1px solid var(--line);margin:2px 0}
+.er-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.er-cols,.er-row{display:grid;grid-template-columns:36px 1fr 1fr;gap:6px;align-items:center}
+.er-cols{font-size:.72rem;font-weight:800;color:var(--mut);letter-spacing:.06em;text-align:center;margin-bottom:-4px}
+.er-list{display:grid;gap:6px}
+.er-row{background:var(--s2);border-radius:12px;padding:6px 4px;transition:box-shadow .3s;scroll-margin:120px}
+.er-row.flash{box-shadow:0 0 0 2px var(--chg)}
+.er-row>b{font-weight:800;text-align:center;font-size:.9rem}
+.er-cell{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:10px;padding:3px 2px;min-height:40px}
+.er-cell.chg{background:rgba(59,130,246,.2)}
+.er-cell button{width:30px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--s1);font-weight:800;font-size:1.05rem;padding:0;flex:none}
+.er-cell output{min-width:24px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.er-cell .rm{color:#ff8a8d;border-color:#5a2526;font-size:.8rem}
+.er-cell.off{color:var(--mut);font-size:.76rem;gap:6px}
+.er-cell.off .put{width:auto;padding:0 10px;font-size:.8rem;color:var(--txt)}
 
 /* Folhas (fileira) */
 dialog{border:1px solid var(--line);background:var(--s1);color:var(--txt);padding:0}
@@ -315,7 +329,10 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
     </div>
     <button class="btn wide" id="eApply">Aplicar em todas as fileiras do Lado A</button>
     <hr class="hr">
-    <p class="mut small" style="margin:0">Pra tirar ou mudar <b style="color:#fff">só uma fileira</b> de um lado, toque no F dela no mapa.</p>
+    <div class="er-head"><b>Fileira por fileira</b><span class="mut small">Toque no F do mapa pra pular até ela</span></div>
+    <p class="mut small" style="margin:0">− e + mudam os lugares. ✕ tira a fileira só daquele lado. Nada some da lista até você salvar.</p>
+    <div class="er-cols"><span></span><span>LADO A</span><span>LADO B</span></div>
+    <div class="er-list" id="eRows"></div>
     <div class="edit-sum" id="eSum"></div>
     <div class="two-btn"><button class="btn" id="eCancel">Cancelar</button><button class="btn primary" id="eSave">Salvar layout</button></div>
   </div>
@@ -372,26 +389,7 @@ details.rows summary{cursor:pointer;color:var(--mut);margin-top:10px;font-size:.
   </div>
 </dialog>
 
-<!-- Fileira no Modo Edição -->
-<dialog class="sheet" id="reDlg" aria-labelledby="reT">
-  <div class="sheet-in">
-    <div class="sheet-head"><h3 id="reT"></h3><button class="x" id="reClose" aria-label="Fechar">✕</button></div>
-    <div class="re-side" data-side="A">
-      <div class="steprow"><span><b>Lado A</b><small data-info></small></span>
-        <div class="stepper"><button data-d="-1" aria-label="Menos um lugar no Lado A">−</button><output data-v></output><button data-d="1" aria-label="Mais um lugar no Lado A">+</button></div>
-      </div>
-      <button class="btn" data-toggle></button>
-    </div>
-    <div class="re-side" data-side="B">
-      <div class="steprow"><span><b>Lado B</b><small data-info></small></span>
-        <div class="stepper"><button data-d="-1" aria-label="Menos um lugar no Lado B">−</button><output data-v></output><button data-d="1" aria-label="Mais um lugar no Lado B">+</button></div>
-      </div>
-      <button class="btn" data-toggle></button>
-    </div>
-    <p class="mut small" style="margin:0">Tirar uma fileira de um lado não muda a numeração das outras. A mudança só vale para todos depois de <b style="color:#fff">Salvar layout</b>.</p>
-    <div class="rd-nav"><button class="btn" id="rePrev">‹ Anterior</button><button class="btn" id="reNext">Próxima ›</button></div>
-  </div>
-</dialog>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -562,7 +560,6 @@ const S = {
   bulk: 11,
   zoom: LS.get('zoom', 1),
   rowOpen: 0,
-  reRow: 0,
   screen: ''
 };
 let seatEls = new Map();
@@ -889,6 +886,7 @@ function buildMainMap(){
     ? '<span><i class="sw c"></i>Alterado</span><span><i class="sw g"></i>Sem fileira</span>'
     : '<span><i class="sw f"></i>Livre</span><span><i class="sw o"></i>Ocupado</span>';
   fitMap(); refresh();
+  if(S.editing) renderEditRows();
 }
 
 function fitMap(){
@@ -908,7 +906,7 @@ $('#zOut').addEventListener('click', ()=>{ S.zoom=Math.max(1, +(S.zoom-0.4).toFi
 $('#map').addEventListener('click', e=>{
   if(S.editing){
     const t = e.target.closest('[data-r]');
-    if(t) openRowEdit(+t.dataset.r);
+    if(t) focusEditRow(+t.dataset.r);
     return;
   }
   const f=e.target.closest('.flab'); if(f){ openRow(+f.dataset.r); return; }
@@ -941,7 +939,6 @@ function refresh(){
   renderBanner(st);
   if(S.editing) renderEditSum();
   if(S.rowOpen) renderRow();
-  if(S.reRow) renderRowEdit();
   if(S.screen==='rel') renderReport();
   setSync();
 }
@@ -949,7 +946,7 @@ function refresh(){
 const ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
 function renderBanner(st){
   const b=$('#banner'), L=S.layout;
-  if(S.editing){ b.className='banner edit'; b.innerHTML='<span><b>Modo Edição</b> · Toque no F de uma fileira pra mexer só nela. Nada muda pra equipe até salvar.</span>'; return; }
+  if(S.editing){ b.className='banner edit'; b.innerHTML='<span><b>Modo Edição</b> · Edite fileira por fileira na lista abaixo do mapa. Nada muda pra equipe até salvar.</span>'; return; }
   if(S.culto.status==='Encerrado'){ b.className='banner info'; b.innerHTML='<span><b>Culto encerrado</b> · Mapa só para consulta.</span>'; return; }
   if(st.free===0){ b.className='banner danger'; b.innerHTML=ICON_WARN+'<span><b>Templo lotado!</b> Hora de buscar as cadeiras extras.</span>'; return; }
   const freeA=st.tot.A-st.sides.A, freeB=st.tot.B-st.sides.B;
@@ -1002,12 +999,22 @@ $('#rdNext').addEventListener('click', ()=>{ if(S.rowOpen<nRows(S.layout)){ S.ro
 /* =========================================================
    MODO EDIÇÃO (só líder) · Lado A e Lado B separados
    ========================================================= */
-function setDraft(side, r, v){
-  const arr = S.draft[side];
-  while(arr.length < r) arr.push(0);
-  arr[r-1] = Math.max(0, Math.min(30, v));
-  S.draft[side] = trimSide(arr);
+const otherSide = side => side==='A' ? 'B' : 'A';
+/* Durante a edição os dois lados têm o mesmo tamanho e NADA é cortado:
+   fileira tirada fica como "sem fileira" até salvar. */
+function padDraft(){
+  const n=Math.max(S.draft.A.length, S.draft.B.length);
+  for(const a of SIDES) while(S.draft[a].length<n) S.draft[a].push(0);
 }
+function trimDraftTail(){
+  while(S.draft.A.length && !S.draft.A[S.draft.A.length-1] && !S.draft.B[S.draft.B.length-1]){ S.draft.A.pop(); S.draft.B.pop(); }
+}
+function setDraft(side, r, v){
+  padDraft();
+  while(S.draft[side].length < r){ S.draft.A.push(0); S.draft.B.push(0); }
+  S.draft[side][r-1] = Math.max(0, Math.min(30, v));
+}
+function lastIdx(side){ let l=-1; S.draft[side].forEach((v,i)=>{ if(v) l=i; }); return l; }
 function occupiedIn(side, r, fromSeat){
   let n=0; const max=seatsOf(S.layout,side,r);
   for(let s=(fromSeat||1); s<=max; s++) if(isOcc(sid(side,r,s))) n++;
@@ -1023,46 +1030,45 @@ $$('.seg button').forEach(b=>b.addEventListener('click', ()=>selectSide(b.datase
 
 $('#bEdit').addEventListener('click', ()=>{
   if(!isLeader()) return;
-  S.editing=true; S.draft={ A:S.layout.A.slice(), B:S.layout.B.slice() };
+  S.editing=true; S.draft={ A:S.layout.A.slice(), B:S.layout.B.slice() }; padDraft();
   $('#editPanel').hidden=false; $('#mActions').hidden=true; $('#counters').hidden=true; $('#sidesBox').hidden=true;
   selectSide('A');
   buildMainMap();
-  toast('Modo Edição ligado. Toque no F de qualquer fileira pra mexer só nela.');
+  toast('Modo Edição ligado. A lista fileira por fileira está logo abaixo do mapa.');
 });
 function closeEdit(){
   S.editing=false; S.draft=null;
   $('#editPanel').hidden=true; $('#mActions').hidden=false; $('#counters').hidden=false; $('#sidesBox').hidden=false;
-  closeRowEdit(); buildMainMap();
+  buildMainMap();
 }
 function cancelEdit(){ closeEdit(); }
+const isDirty = () => JSON.stringify([trimSide(S.draft.A),trimSide(S.draft.B)]) !== JSON.stringify([S.layout.A,S.layout.B]);
 $('#eCancel').addEventListener('click', ()=>{
-  const dirty = JSON.stringify([S.draft.A,S.draft.B]) !== JSON.stringify([S.layout.A,S.layout.B]);
-  if(dirty && !confirm('Descartar as mudanças no layout?')) return;
+  if(isDirty() && !confirm('Descartar as mudanças no layout?')) return;
   cancelEdit();
 });
 $('#eAdd').addEventListener('click', ()=>{
-  const side=S.editSide, arr=S.draft[side];
-  if(arr.length>=60){ toast('60 fileiras é o limite. Hora de pensar num templo novo!'); return; }
-  arr.push(commonSeats(S.draft, side));
-  buildMainMap();
-  toast(`F${arr.length} adicionada ao fundo do Lado ${side}.`);
+  const side=S.editSide, seats=commonSeats(S.draft, side), idx=lastIdx(side)+1;
+  if(idx>=60){ toast('60 fileiras é o limite. Hora de pensar num templo novo!'); return; }
+  setDraft(side, idx+1, seats);
+  buildMainMap(); focusEditRow(idx+1);
+  toast(`F${idx+1} adicionada ao fundo do Lado ${side}.`);
 });
 $('#eRem').addEventListener('click', ()=>{
-  const side=S.editSide, arr=S.draft[side];
-  if(!arr.length){ toast(`O Lado ${side} já está sem fileiras.`); return; }
-  const r=arr.length;
-  if(!S.draft[side==='A'?'B':'A'].length && rowsOf(S.draft,side)===1){ toast('Sem fileira nenhuma o culto vira em pé.'); return; }
-  const busy=occupiedIn(side,r);
+  const side=S.editSide, idx=lastIdx(side);
+  if(idx<0){ toast(`O Lado ${side} já está sem fileiras.`); return; }
+  if(rowsOf(S.draft,'A')+rowsOf(S.draft,'B')<=1){ toast('Sem fileira nenhuma o culto vira em pé.'); return; }
+  const r=idx+1, busy=occupiedIn(side,r);
   if(busy && !confirm(`A F${r} do Lado ${side} tem ${busy} pessoas marcadas neste culto. Remover mesmo assim?`)) return;
-  arr.pop(); S.draft[side]=trimSide(arr);
+  S.draft[side][idx]=0; trimDraftTail();
   buildMainMap();
-  toast(`F${r} removida do Lado ${side}. O outro lado continua igual.`);
+  toast(`F${r} removida do Lado ${side}. O Lado ${otherSide(side)} continua igual.`);
 });
 $('#eLm').addEventListener('click', ()=>{ if(S.bulk>1){ S.bulk--; renderEditSum(); } });
 $('#eLp').addEventListener('click', ()=>{ if(S.bulk<30){ S.bulk++; renderEditSum(); } else toast('30 lugares por fileira é o limite.'); });
 $('#eApply').addEventListener('click', ()=>{
   const side=S.editSide;
-  if(!S.draft[side].length){ toast(`O Lado ${side} não tem fileiras. Adicione uma primeiro.`); return; }
+  if(!rowsOf(S.draft,side)){ toast(`O Lado ${side} não tem fileiras. Adicione uma primeiro.`); return; }
   S.draft[side] = S.draft[side].map(v=>v ? S.bulk : 0);
   buildMainMap();
   toast(`Lado ${side}: ${S.bulk} lugares em cada fileira (as fileiras tiradas continuam fora).`);
@@ -1080,52 +1086,53 @@ function renderEditSum(){
     `<span><b>Total: ${t} lugares</b>${diff ? ` <span class="mut">(${diff>0?'+':''}${diff})</span>` : ''}</span>`;
 }
 
-/* Fileira no Modo Edição */
-const reDlg=$('#reDlg');
-function openRowEdit(r){ S.reRow=r; renderRowEdit(); if(!reDlg.open) reDlg.showModal(); }
-function closeRowEdit(){ S.reRow=0; if(reDlg.open) reDlg.close(); }
-reDlg.addEventListener('close', ()=>{ S.reRow=0; });
-reDlg.addEventListener('click', e=>{ if(e.target===reDlg) closeRowEdit(); });
-$('#reClose').addEventListener('click', closeRowEdit);
-function renderRowEdit(){
-  const r=S.reRow; if(!r || !S.draft) return;
-  $('#reT').textContent = 'Editar fileira F'+r;
-  $$('#reDlg .re-side').forEach(box=>{
-    const side=box.dataset.side, n=seatsOf(S.draft,side,r), was=seatsOf(S.layout,side,r);
-    box.querySelector('[data-v]').textContent = n;
-    box.querySelector('[data-info]').textContent = n ? `${n} lugares` + (n!==was ? ` (era ${was||'sem fileira'})` : '') : 'Sem fileira deste lado' + (was ? ` (era ${was})` : '');
-    const t=box.querySelector('[data-toggle]');
-    t.textContent = n ? `Tirar a F${r} do Lado ${side}` : `Recolocar a F${r} no Lado ${side}`;
-    t.className = 'btn ' + (n ? 'outline-danger' : '');
-  });
-  $('#rePrev').disabled = r<=1;
-  $('#reNext').disabled = r>=Math.max(nRows(S.draft), nRows(S.layout));
+/* Lista fileira por fileira */
+function renderEditRows(){
+  if(!S.draft) return;
+  const R=nRows(S.draft); let h='';
+  for(let r=1;r<=R;r++){
+    const cell = side => {
+      const n=seatsOf(S.draft,side,r), chg = n!==seatsOf(S.layout,side,r) ? ' chg' : '';
+      if(!n) return `<div class="er-cell off${chg}"><span>sem fileira</span><button class="put" data-act="put" data-side="${side}" data-r="${r}" aria-label="Recolocar F${r} no Lado ${side}">Pôr</button></div>`;
+      const rm  = `<button class="rm" data-act="rm" data-side="${side}" data-r="${r}" aria-label="Tirar F${r} do Lado ${side}">✕</button>`;
+      const mid = `<button data-act="dec" data-side="${side}" data-r="${r}" aria-label="Menos um lugar na F${r} do Lado ${side}">−</button><output>${n}</output><button data-act="inc" data-side="${side}" data-r="${r}" aria-label="Mais um lugar na F${r} do Lado ${side}">+</button>`;
+      return `<div class="er-cell${chg}">${side==='A' ? rm+mid : mid+rm}</div>`;
+    };
+    h += `<div class="er-row" data-r="${r}"><b>F${r}</b>${cell('A')}${cell('B')}</div>`;
+  }
+  $('#eRows').innerHTML = h;
 }
-$$('#reDlg .re-side').forEach(box=>{
-  const side=box.dataset.side;
-  box.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click', ()=>{
-    const r=S.reRow, n=seatsOf(S.draft,side,r), v=n+(+b.dataset.d);
-    if(v<0) return; if(v>30){ toast('30 lugares por fileira é o limite.'); return; }
-    if(v<n){ const busy=occupiedIn(side,r,v+1); if(busy && !confirm(`${busy} pessoa(s) estão marcadas nos lugares que vão sumir. Continuar?`)) return; }
-    setDraft(side,r,v); buildMainMap(); renderRowEdit();
-  }));
-  box.querySelector('[data-toggle]').addEventListener('click', ()=>{
-    const r=S.reRow, n=seatsOf(S.draft,side,r);
-    if(n){
-      const busy=occupiedIn(side,r);
-      if(busy && !confirm(`A F${r} do Lado ${side} tem ${busy} pessoa(s) marcadas neste culto. Tirar mesmo assim?`)) return;
-      setDraft(side,r,0); toast(`F${r} tirada do Lado ${side}. O Lado ${side==='A'?'B':'A'} não mudou.`);
-    } else {
-      setDraft(side,r, seatsOf(S.layout,side,r) || commonSeats(S.draft,side));
-    }
-    buildMainMap(); renderRowEdit();
-  });
+function focusEditRow(r){
+  const el=$(`#eRows .er-row[data-r="${r}"]`); if(!el) return;
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  setTimeout(()=>el.classList.remove('flash'), 1600);
+}
+$('#eRows').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-act]'); if(!b || !S.draft) return;
+  const side=b.dataset.side, r=+b.dataset.r, n=seatsOf(S.draft,side,r), act=b.dataset.act;
+  if(act==='inc'){
+    if(n>=30){ toast('30 lugares por fileira é o limite.'); return; }
+    setDraft(side,r,n+1);
+  } else if(act==='dec'){
+    if(n<=1){ toast(`Pra tirar a F${r} do Lado ${side}, use o ✕.`); return; }
+    const busy=occupiedIn(side,r,n);
+    if(busy && !confirm(`O lugar ${n} da F${r} (Lado ${side}) está ocupado neste culto. Tirar mesmo assim?`)) return;
+    setDraft(side,r,n-1);
+  } else if(act==='rm'){
+    const busy=occupiedIn(side,r);
+    if(busy && !confirm(`A F${r} do Lado ${side} tem ${busy} pessoa(s) marcadas neste culto. Tirar mesmo assim?`)) return;
+    setDraft(side,r,0);
+    toast(`F${r} tirada do Lado ${side}. O Lado ${otherSide(side)} não mudou.`);
+  } else if(act==='put'){
+    setDraft(side,r, seatsOf(S.layout,side,r) || commonSeats(S.draft,side));
+  }
+  buildMainMap();
 });
-$('#rePrev').addEventListener('click', ()=>{ if(S.reRow>1){ S.reRow--; renderRowEdit(); } });
-$('#reNext').addEventListener('click', ()=>{ S.reRow++; renderRowEdit(); });
 
 $('#eSave').addEventListener('click', async ()=>{
   const d={ A:trimSide(S.draft.A), B:trimSide(S.draft.B) };
+  if(!isDirty()){ toast('Nada mudou no layout.'); closeEdit(); return; }
   if(!d.A.length && !d.B.length){ toast('O templo precisa de pelo menos uma fileira.'); return; }
   const b=$('#eSave'); b.disabled=true; b.textContent='Salvando…';
   try{

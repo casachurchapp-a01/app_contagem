@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir mesmo sem internet.
 // Ao publicar uma versão nova, troque o número abaixo (v1 -> v2).
-const CACHE = 'casa-church-lugares-v3';
+const CACHE = 'casa-church-lugares-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './logo.svg', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
